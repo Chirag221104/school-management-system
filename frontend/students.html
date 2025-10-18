@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students List - School Management System</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <div class="students-header">
+        <div class="header-content">
+            <h1>🎓 All Students</h1>
+            <p>View complete list of enrolled students</p>
+        </div>
+        <a href="index.html" class="btn-back">← Back to Home</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="students-container">
+        <!-- Loading Spinner -->
+        <div id="loading-spinner" class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Loading students...</p>
+        </div>
+
+        <!-- Error Message -->
+        <div id="error-container" class="error-container" style="display: none;">
+            <p id="error-text"></p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="empty-state" style="display: none;">
+            <div class="empty-icon">📚</div>
+            <h2>No Students Available</h2>
+            <p>There are currently no students enrolled in the system.</p>
+            <a href="index.html" class="btn-primary" style="margin-top: 20px;">Go Back Home</a>
+        </div>
+
+        <!-- Students Table -->
+        <div id="students-table-container" class="table-container" style="display: none;">
+            <table id="students-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Email</th>
+                        <th>Grade</th>
+                        <th>Phone</th>
+                        <th>Enrollment Date</th>
+                        <th>Address</th>
+                    </tr>
+                </thead>
+                <tbody id="students-tbody">
+                    <!-- Students will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="js/students.js"></script>
+</body>
+</html>
