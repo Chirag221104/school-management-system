@@ -2,29 +2,29 @@ package utils
 
 import (
 	"errors"
+	"os"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"school-management-system/config"
 	"school-management-system/models"
 )
 
-// Claims represents JWT claims structure
+var jwtSecret = []byte(os.Getenv("JWT_SECRET"))
+
 type Claims struct {
-	UserID   uint        `json:"user_id"`
-	Username string      `json:"username"`
-	Role     models.Role `json:"role"`
+	UserID   uint   `json:"user_id"`
+	Username string `json:"username"`
+	Role     string `json:"role"`
 	jwt.RegisteredClaims
 }
 
-// GenerateToken creates a new JWT token for a user
-func GenerateToken(user *models.User) (string, int64, error) {
-	expirationTime := time.Now().Add(config.AppConfig.JWTExpiry)
-
+func GenerateJWT(user models.User) (string, int64, error) {
+	expirationTime := time.Now().Add(7 * 24 * time.Hour)
+	
 	claims := &Claims{
 		UserID:   user.UserID,
 		Username: user.Username,
-		Role:     user.Role,
+		Role:     string(user.Role),
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(expirationTime),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
@@ -35,7 +35,7 @@ func GenerateToken(user *models.User) (string, int64, error) {
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	tokenString, err := token.SignedString([]byte(config.AppConfig.JWTSecret))
+	tokenString, err := token.SignedString(jwtSecret)
 	if err != nil {
 		return "", 0, err
 	}
@@ -43,16 +43,14 @@ func GenerateToken(user *models.User) (string, int64, error) {
 	return tokenString, expirationTime.Unix(), nil
 }
 
-// ValidateToken validates and parses JWT token
-func ValidateToken(tokenString string) (*Claims, error) {
-	claims := &Claims{}
+func ValidateJWT(tokenString string) (*Claims, error) {
+	if tokenString == "" {
+		return nil, errors.New("no token provided")
+	}
 
+	claims := &Claims{}
 	token, err := jwt.ParseWithClaims(tokenString, claims, func(token *jwt.Token) (interface{}, error) {
-		// Verify signing method
-		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, errors.New("unexpected signing method")
-		}
-		return []byte(config.AppConfig.JWTSecret), nil
+		return jwtSecret, nil
 	})
 
 	if err != nil {
@@ -64,22 +62,4 @@ func ValidateToken(tokenString string) (*Claims, error) {
 	}
 
 	return claims, nil
-}
-
-// ExtractUserID extracts user ID from token
-func ExtractUserID(tokenString string) (uint, error) {
-	claims, err := ValidateToken(tokenString)
-	if err != nil {
-		return 0, err
-	}
-	return claims.UserID, nil
-}
-
-// ExtractRole extracts user role from token
-func ExtractRole(tokenString string) (models.Role, error) {
-	claims, err := ValidateToken(tokenString)
-	if err != nil {
-		return "", err
-	}
-	return claims.Role, nil
 }

@@ -8,6 +8,8 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+	"github.com/rs/cors"
+
 
 	"school-management-system/config"
 	"school-management-system/database"
@@ -31,16 +33,28 @@ func main() {
 
 	// Setup routes
 	log.Println("Setting up routes...")
+	
 	router := routes.SetupRoutes()
+
+	// Wrap router with CORS
+	c := cors.New(cors.Options{
+		AllowedOrigins:   []string{"*"}, // allow all origins (or set your frontend URL)
+		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowedHeaders:   []string{"Authorization", "Content-Type"},
+		AllowCredentials: true,
+	})
+
+	handler := c.Handler(router)
 
 	// Configure server
 	server := &http.Server{
 		Addr:         ":" + config.AppConfig.ServerPort,
-		Handler:      router,
+		Handler:      handler, // <-- use CORS-wrapped handler
 		ReadTimeout:  15 * time.Second,
 		WriteTimeout: 15 * time.Second,
 		IdleTimeout:  60 * time.Second,
 	}
+
 
 	// Start server in a goroutine
 	go func() {

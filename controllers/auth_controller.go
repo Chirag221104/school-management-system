@@ -46,7 +46,7 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Generate JWT token
-	token, expiresAt, err := utils.GenerateToken(&user)
+	token, expiresAt, err := utils.GenerateJWT(user)
 	if err != nil {
 		utils.SendError(w, http.StatusInternalServerError, "Failed to generate authentication token")
 		return
